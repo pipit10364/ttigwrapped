@@ -111,8 +111,8 @@ const D={},NM={};let slides=[],idx=0,kind='';
 async function openZip(file){
  if(window.zip){zip.configure({useWebWorkers:false});const es=await new zip.ZipReader(new zip.BlobReader(file)).getEntries(),m={};es.forEach(e=>m[e.filename]=e);return{names:Object.keys(m),text:n=>m[n].getData(new zip.TextWriter())}}
  const z=await JSZip.loadAsync(file);return{names:Object.keys(z.files),text:n=>z.file(n).async('string')}}
-function wire(inp,st,btn,k,fn){inp.onchange=async()=>{const file=inp.files[0];if(!file)return;st.textContent='Membaca file… (bisa beberapa detik)';btn.hidden=true;
- try{D[k]=await fn(file);st.textContent='Siap ✓';btn.hidden=false}catch(e){st.style.color='#FF6B5E';st.textContent='Gagal membaca. Pastikan ini file zip ekspor format JSON. ('+(e.message||e)+')'}}}
+function wire(inp,st,btn,k,fn){inp.onchange=async()=>{const file=inp.files[0];if(!file)return;st.style.color='';st.textContent='Membaca file dengan '+(window.zip?'zip.js':'JSZip (lambat untuk file besar, mohon tunggu)')+'…';btn.hidden=true;
+ try{D[k]=await fn(file);st.textContent='Siap ✓ Tekan tombol Putar di bawah';btn.hidden=false}catch(e){st.style.color='#FF6B5E';st.textContent='Gagal membaca. Pastikan ini file zip ekspor format JSON. ('+(e.message||e)+')'}}}
 wire($('#fi'),$('#si'),$('#pi'),'ig',async file=>{const o=await igStats(await openZip(file));o.handle=(file.name.match(/instagram-(.+?)-\d{4}-/)||[,''])[1];return o});
 wire($('#ft'),$('#stt'),$('#pt'),'tt',async file=>{const z=await openZip(file);const n=z.names.find(n=>/\.(json|txt)$/.test(n));return ttStats(await z.text(n))});
 $('#pi').onclick=()=>play('ig');$('#pt').onclick=()=>play('tt');
