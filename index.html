@@ -50,7 +50,7 @@ const own=e=>{for(const l of e.label_values||[])if(l.title==='Owner'&&l.dict&&l.
 const urlOf=e=>{const l=(e.label_values||[]).find(l=>l.label==='URL');return l?l.value:''};
 const cnt=o=>Array.isArray(o)?o.length:((Object.values(o||{}).find(Array.isArray))||[]).length;
 const fix=s=>{try{return decodeURIComponent(escape(s))}catch(e){return s}};
-const top=(a,n=5)=>{const m={};a.forEach(x=>{if(x)m[x]=(m[x]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,n)};
+const topN=(a,n=5)=>{const m={};a.forEach(x=>{if(x)m[x]=(m[x]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,n)};
 const hist=ds=>{const h=Array(24).fill(0),d=Array(7).fill(0);ds.forEach(t=>{h[t.getHours()]++;d[t.getDay()]++});return{h,d,ph:h.indexOf(Math.max(...h)),pd:d.indexOf(Math.max(...d))}};
 const nightShare=ds=>ds.filter(t=>t.getHours()>=22||t.getHours()<5).length/(ds.length||1);
 const lateOf=ds=>{let r=null;ds.forEach(d=>{if(d.getHours()<6){const m=d.getHours()*60+d.getMinutes();if(!r||m>r.m)r={m,d}}});return r&&r.d};
@@ -78,7 +78,7 @@ async function igStats(z){
  const notBack=fg.filter(x=>!fs.has(x.title)).length;
  const cm=[].concat(...await J(/post_comments_\d+\.json$/)).filter(c=>new Date(((c.string_map_data||{}).Time||{}).timestamp*1e3).getFullYear()===Y).length;
  const one=async re=>cnt((await J(re))[0]);
- const o={n:yl.length,reels,posts:yl.length-reels,top:top(yl.map(own)),H:hist(ds),late:lateOf(ds),night:nightShare(ds),watched:vw.length,span,proj:Math.round(vw.length/span*365),best,fol:fg.length,fers:fs.size,notBack,cm,likedCm:await one(/liked_comments\.json$/),saved:await one(/saved_posts\.json$/),blocked:await one(/blocked_profiles\.json$/)};
+ const o={n:yl.length,reels,posts:yl.length-reels,top:topN(yl.map(own)),H:hist(ds),late:lateOf(ds),night:nightShare(ds),watched:vw.length,span,proj:Math.round(vw.length/span*365),best,fol:fg.length,fers:fs.size,notBack,cm,likedCm:await one(/liked_comments\.json$/),saved:await one(/saved_posts\.json$/),blocked:await one(/blocked_profiles\.json$/)};
  const perDay=o.n/yday();
  o.code=(perDay>=12?'T':'P')+(o.night>=.3?'M':'S')+(best&&best.s+best.r>=300?'B':'Y')+(o.fol>o.fers*3?'F':'K');
  o.title='Si '+(perDay>=12?'Tukang Like':'Pengintip Senyap')+' '+(o.night>=.3?'Tengah Malam':'Siang Bolong');
@@ -95,9 +95,9 @@ function ttStats(raw){
  const l=((d['Likes and Favorites']||{})['Like List']||{}).ItemFavoriteList||[];
  const yl=l.filter(x=>dt(x.date).getFullYear()===Y).length;
  const C=(((d.Comment||{}).Comments||{}).CommentsList||[]).filter(c=>dt(c.date).getFullYear()===Y);
- const em=top(C.flatMap(c=>c.comment.match(/\p{Extended_Pictographic}/gu)||[]),1);
+ const em=topN(C.flatMap(c=>c.comment.match(/\p{Extended_Pictographic}/gu)||[]),1);
  const days=Math.max(1,Math.round((W[W.length-1]-W[0])/864e5));
- const o={n:W.length,since:new Date(W[0]),hours:Math.round(sec/3600),perDay:Math.round(W.length/days),marathon:Math.round(bs/6e4),marathonDay:new Date(bt),H:hist(ds),night:nightShare(ds),likes:yl,cm:C.length,emoji:em[0]?em[0][0]:'',search:top(((A.Searches||{}).SearchList||[]).map(x=>(x.SearchTerm||'').toLowerCase()),1)[0],reposts:((A.Reposts||{}).RepostList||[]).length,handle:(((d['Profile And Settings']||{})['Profile Info']||{}).ProfileMap||{}).userName||''};
+ const o={n:W.length,since:new Date(W[0]),hours:Math.round(sec/3600),perDay:Math.round(W.length/days),marathon:Math.round(bs/6e4),marathonDay:new Date(bt),H:hist(ds),night:nightShare(ds),likes:yl,cm:C.length,emoji:em[0]?em[0][0]:'',search:topN(((A.Searches||{}).SearchList||[]).map(x=>(x.SearchTerm||'').toLowerCase()),1)[0],reposts:((A.Reposts||{}).RepostList||[]).length,handle:(((d['Profile And Settings']||{})['Profile Info']||{}).ProfileMap||{}).userName||''};
  o.code=(o.perDay>=150?'M':'S')+(o.likes/(o.n||1)>=.03?'L':'P')+(o.cm>=500?'K':'D')+(o.night>=.3?'N':'D');
  o.title='Si '+(o.perDay>=150?'Maraton Scroll':'Penonton Santai')+' '+(o.night>=.3?'Tengah Malam':'Siang Bolong');
  return o;
